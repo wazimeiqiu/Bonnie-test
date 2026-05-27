@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+*.log
+build-docx.js
+残酷な天使のテーゼ-逐句拆解.docx

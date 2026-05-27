@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>残酷な天使のテーゼ · 逐词跟唱</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg-1: #0a0518;
+    --bg-2: #1a0e3a;
+    --bg-3: #2d1b5e;
+    --primary: #b794f4;
+    --primary-glow: #d6a3ff;
+    --accent: #ff6b9d;
+    --accent-2: #00d9ff;
+    --text: #f5f0ff;
+    --text-dim: #b9aed4;
+    --card: rgba(255,255,255,0.06);
+    --card-hover: rgba(255,255,255,0.12);
+    --border: rgba(183,148,244,0.25);
+  }
+  html, body {
+    min-height: 100vh;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Hiragino Kaku Gothic Pro", "Yu Gothic", sans-serif;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(183,148,244,0.25), transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(255,107,157,0.18), transparent 50%),
+      linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  /* 星空 */
+  .stars {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      radial-gradient(1.2px 1.2px at 20% 30%, #fff 50%, transparent),
+      radial-gradient(1px 1px at 70% 60%, #fff 50%, transparent),
+      radial-gradient(1.5px 1.5px at 40% 80%, #d6a3ff 50%, transparent),
+      radial-gradient(1px 1px at 85% 20%, #fff 50%, transparent),
+      radial-gradient(1.2px 1.2px at 10% 90%, #ff6b9d 50%, transparent),
+      radial-gradient(1px 1px at 60% 10%, #00d9ff 50%, transparent);
+    background-size: 200% 200%;
+    animation: twinkle 8s ease-in-out infinite;
+    opacity: 0.7;
+  }
+  @keyframes twinkle { 0%,100%{opacity:0.5} 50%{opacity:0.9} }
+
+  header {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 56px 20px 24px;
+  }
+  h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary-glow), var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+    text-shadow: 0 0 40px rgba(183,148,244,0.3);
+  }
+  .subtitle {
+    color: var(--text-dim);
+    margin-top: 8px;
+    font-size: clamp(13px, 2vw, 16px);
+    letter-spacing: 1px;
+  }
+  .credits {
+    color: var(--text-dim);
+    opacity: 0.7;
+    font-size: 12px;
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  /* 控制条 */
+  .controls {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(10,5,24,0.7);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    box-shadow: 0 4px 16px rgba(183,148,244,0.35);
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(183,148,244,0.55); }
+  .btn:active { transform: translateY(0); }
+  .btn.ghost {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--border);
+    box-shadow: none;
+  }
+  .speed {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+  }
+  .speed button {
+    background: transparent; color: var(--text-dim); border: none;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 13px;
+    transition: all .2s;
+  }
+  .speed button.on { background: var(--primary); color: #fff; }
+  .timer {
+    color: var(--text-dim); font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    min-width: 86px; text-align: center;
+  }
+  .progress {
+    flex: 1; min-width: 160px; max-width: 360px;
+    height: 6px; background: rgba(255,255,255,0.1); border-radius: 999px;
+    cursor: pointer; position: relative; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    width: 0%; border-radius: 999px;
+    transition: width .15s linear;
+  }
+
+  main {
+    position: relative; z-index: 1;
+    max-width: 880px; margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+  .tip {
+    text-align: center; color: var(--text-dim);
+    font-size: 13px; margin-bottom: 20px;
+    background: var(--card);
+    padding: 10px 16px; border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .tip kbd {
+    display: inline-block; padding: 1px 7px; margin: 0 2px;
+    background: rgba(255,255,255,0.1); border: 1px solid var(--border);
+    border-radius: 4px; font-size: 12px;
+  }
+
+  .line {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    transition: all .35s cubic-bezier(.2,.8,.2,1);
+    position: relative;
+    cursor: pointer;
+  }
+  .line:hover { background: var(--card-hover); }
+  .line.active {
+    background: linear-gradient(135deg, rgba(183,148,244,0.18), rgba(255,107,157,0.12));
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary), 0 8px 36px rgba(183,148,244,0.35);
+    transform: scale(1.012);
+  }
+  .line.active::before {
+    content: "♪";
+    position: absolute; left: -28px; top: 50%; transform: translateY(-50%);
+    color: var(--accent); font-size: 24px;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{ opacity: 0.4; transform: translateY(-50%) scale(1); } 50%{ opacity:1; transform: translateY(-50%) scale(1.2); } }
+
+  .line-idx {
+    display: inline-block;
+    font-size: 11px; color: var(--text-dim);
+    background: rgba(255,255,255,0.06);
+    padding: 2px 8px; border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .jp {
+    font-size: clamp(18px, 2.6vw, 22px);
+    font-weight: 700; letter-spacing: 1px;
+    line-height: 1.7;
+    margin-bottom: 6px;
+  }
+  .word {
+    display: inline-block;
+    padding: 1px 4px; margin: 0 1px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .18s;
+    position: relative;
+  }
+  .word:hover {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255,107,157,0.4);
+  }
+  .word.tip-on {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(255,107,157,0.5);
+  }
+
+  /* 单词气泡 Tooltip */
+  .word-tip {
+    position: absolute;
+    z-index: 80;
+    min-width: 140px; max-width: 260px;
+    background: linear-gradient(160deg, #2a1654, #3d1f6b);
+    border: 1px solid rgba(183,148,244,0.5);
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(183,148,244,0.15);
+    pointer-events: auto;
+    animation: tipPop .18s cubic-bezier(.2,.8,.2,1);
+    transform-origin: bottom center;
+  }
+  @keyframes tipPop { from { opacity: 0; transform: translateY(6px) scale(.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .word-tip::after {
+    content: "";
+    position: absolute;
+    left: var(--arrow-x, 50%);
+    margin-left: -6px;
+    bottom: -7px;
+    width: 12px; height: 12px;
+    background: #3d1f6b;
+    border-right: 1px solid rgba(183,148,244,0.5);
+    border-bottom: 1px solid rgba(183,148,244,0.5);
+    transform: rotate(45deg);
+  }
+  .word-tip.below::after {
+    bottom: auto; top: -7px;
+    border-right: none; border-bottom: none;
+    border-left: 1px solid rgba(183,148,244,0.5);
+    border-top: 1px solid rgba(183,148,244,0.5);
+  }
+  .word-tip .t-romaji {
+    color: var(--accent); font-style: italic;
+    font-size: 13px; letter-spacing: 0.4px;
+    margin-bottom: 4px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .word-tip .t-speak {
+    background: rgba(255,255,255,0.12);
+    border: none; color: #fff;
+    width: 22px; height: 22px; border-radius: 50%;
+    cursor: pointer; font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all .15s;
+  }
+  .word-tip .t-speak:hover { background: var(--accent); transform: scale(1.1); }
+  .word-tip .t-mean {
+    color: var(--text); font-size: 14px; line-height: 1.5;
+  }
+  .romaji {
+    font-size: 14px; font-style: italic; color: var(--accent);
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .cn {
+    font-size: 14px; color: var(--text-dim);
+    border-left: 2px solid var(--primary);
+    padding-left: 10px;
+    margin-top: 6px;
+  }
+
+  /* 弹窗 */
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(10,5,24,0.78);
+    backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+    animation: fadeIn .25s ease;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: linear-gradient(160deg, #1a0e3a, #2d1b5e);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 28px 26px;
+    max-width: 420px; width: 100%;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(183,148,244,0.2);
+    animation: pop .3s cubic-bezier(.2,.8,.2,1);
+    position: relative;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal .close {
+    position: absolute; top: 12px; right: 14px;
+    background: rgba(255,255,255,0.08);
+    border: none; color: var(--text);
+    width: 30px; height: 30px; border-radius: 50%;
+    cursor: pointer; font-size: 16px;
+    transition: all .2s;
+  }
+  .modal .close:hover { background: var(--accent); }
+  .modal h3 {
+    font-size: 32px; font-weight: 800;
+    background: linear-gradient(135deg, var(--primary-glow), var(--accent));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+  .modal .m-romaji {
+    color: var(--accent); font-style: italic; font-size: 18px;
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+  }
+  .modal .m-mean {
+    color: var(--text); font-size: 16px; line-height: 1.7;
+    background: rgba(255,255,255,0.05);
+    padding: 14px 16px; border-radius: 12px;
+    border-left: 3px solid var(--primary);
+  }
+  .modal .m-speak {
+    margin-top: 16px;
+    width: 100%;
+    padding: 10px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff; border: none; border-radius: 12px;
+    cursor: pointer; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all .2s;
+  }
+  .modal .m-speak:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(255,107,157,0.4); }
+
+  footer {
+    text-align: center; color: var(--text-dim); opacity: 0.6;
+    font-size: 12px; padding: 20px;
+  }
+
+  /* 移动端优化 */
+  @media (max-width: 600px) {
+    header { padding: 32px 16px 16px; }
+    .controls { padding: 10px; gap: 8px; }
+    .btn { padding: 8px 14px; font-size: 13px; }
+    .progress { display: none; }
+    .line { padding: 14px 16px; }
+    .line.active::before { left: -16px; font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <header>
+    <h1>残酷な天使のテーゼ</h1>
+    <div class="subtitle">残酷天使的行动纲领 · 逐词跟唱</div>
+    <div class="credits">作词 及川眠子 / 作曲 佐藤英敏 / 演唱 高橋洋子</div>
+  </header>
+
+  <div class="controls">
+    <button class="btn" id="playBtn">▶ 跟唱</button>
+    <button class="btn ghost" id="restartBtn">⟲ 重头</button>
+    <div class="speed">
+      <button data-rate="0.7">0.7×</button>
+      <button data-rate="1" class="on">1×</button>
+      <button data-rate="1.3">1.3×</button>
+    </div>
+    <div class="timer" id="timer">00:00 / 02:30</div>
+    <div class="progress" id="progress"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <main>
+    <div class="tip">
+      💡 点击任意 <b>日文单词</b> 查看罗马音和释义；点击 <kbd>▶ 跟唱</kbd> 后将自动逐句朗读并高亮。可以点击任意句子跳到该句。
+    </div>
+    <div id="lines"></div>
+  </main>
+
+  <footer>—— 少年よ、神話になれ ——</footer>
+
+  <script src="lyrics-data.js"></script>
+  <script>
+  (function () {
+    const linesEl = document.getElementById('lines');
+    const playBtn = document.getElementById('playBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const timer = document.getElementById('timer');
+    const progress = document.getElementById('progress');
+    const progressFill = document.getElementById('progressFill');
+
+    // 估算总时长（最后一句的 time + 8 秒）
+    const totalDuration = LYRICS[LYRICS.length - 1].time + 8;
+    let currentRate = 1;
+    // 朗读基础速度（值越小越慢）。1× 档位下整句用 0.7，单词用 0.6。
+    const BASE_LINE_RATE = 0.7;
+    const BASE_WORD_RATE = 0.6;
+
+    // 当前 tooltip
+    let activeTip = null;
+    let activeWordEl = null;
+
+    // 渲染歌词
+    LYRICS.forEach((line, idx) => {
+      const div = document.createElement('div');
+      div.className = 'line';
+      div.dataset.idx = idx;
+
+      const idxTag = document.createElement('span');
+      idxTag.className = 'line-idx';
+      idxTag.textContent = `第 ${idx + 1} 句 · ${formatTime(line.time)}`;
+      div.appendChild(idxTag);
+
+      // 日文（逐词包裹）
+      const jp = document.createElement('div');
+      jp.className = 'jp';
+      // 把整句切分按 words 顺序，找不到的字符按原样保留
+      let rest = line.jp;
+      line.words.forEach((w, wi) => {
+        const tag = w.jp;
+        const pos = rest.indexOf(tag);
+        if (pos < 0) {
+          // 容错：直接 append
+          const span = makeWord(w);
+          jp.appendChild(span);
+          return;
+        }
+        if (pos > 0) {
+          jp.appendChild(document.createTextNode(rest.slice(0, pos)));
+        }
+        jp.appendChild(makeWord(w));
+        rest = rest.slice(pos + tag.length);
+      });
+      if (rest) jp.appendChild(document.createTextNode(rest));
+      div.appendChild(jp);
+
+      // 罗马音
+      const r = document.createElement('div');
+      r.className = 'romaji';
+      r.textContent = line.romaji;
+      div.appendChild(r);
+
+      // 中文
+      const cn = document.createElement('div');
+      cn.className = 'cn';
+      cn.textContent = line.cn;
+      div.appendChild(cn);
+
+      // 点击整句 → 朗读 + 跳到该句
+      div.addEventListener('click', (e) => {
+        if (e.target.classList.contains('word')) return;
+        jumpTo(idx);
+      });
+
+      linesEl.appendChild(div);
+    });
+
+    function makeWord(w) {
+      const span = document.createElement('span');
+      span.className = 'word';
+      span.textContent = w.jp;
+      span.dataset.romaji = w.romaji;
+      span.dataset.mean = w.mean;
+      span.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showWord(w, span);
+      });
+      return span;
+    }
+
+    function formatTime(s) {
+      const m = Math.floor(s / 60);
+      const ss = Math.floor(s % 60).toString().padStart(2, '0');
+      return `${m.toString().padStart(2, '0')}:${ss}`;
+    }
+
+    // 单词气泡 Tooltip（替代旧弹窗）
+    function closeTip() {
+      if (activeTip) { activeTip.remove(); activeTip = null; }
+      if (activeWordEl) { activeWordEl.classList.remove('tip-on'); activeWordEl = null; }
+    }
+    function showWord(w, wordEl) {
+      // 同一个 → 关闭
+      if (activeWordEl === wordEl) { closeTip(); return; }
+      closeTip();
+
+      const tip = document.createElement('div');
+      tip.className = 'word-tip';
+      tip.innerHTML = `
+        <div class="t-romaji">
+          <span>${escapeHtml(w.romaji)}</span>
+          <button class="t-speak" title="朗读">🔊</button>
+        </div>
+        <div class="t-mean">${escapeHtml(w.mean)}</div>
+      `;
+      // 阻止冒泡
+      tip.addEventListener('click', e => e.stopPropagation());
+      tip.querySelector('.t-speak').addEventListener('click', () => speak(w.jp, 'word'));
+
+      // 插到 word 所在的 .line 容器内（用相对定位计算位置）
+      const lineBox = wordEl.closest('.line');
+      lineBox.appendChild(tip);
+
+      // 计算位置：放在 word 上方
+      const wRect = wordEl.getBoundingClientRect();
+      const lRect = lineBox.getBoundingClientRect();
+      const tipW = tip.offsetWidth;
+      const tipH = tip.offsetHeight;
+
+      // 中心对齐 word
+      let left = (wRect.left - lRect.left) + wRect.width / 2 - tipW / 2;
+      // 不超出 line 容器左右
+      const minL = 8, maxL = lRect.width - tipW - 8;
+      left = Math.max(minL, Math.min(maxL, left));
+
+      // 默认在上方；若上方空间不够（屏幕顶部 < tipH+12），改放下方
+      let top = (wRect.top - lRect.top) - tipH - 10;
+      let below = false;
+      if (wRect.top - tipH - 12 < 60) {
+        top = (wRect.bottom - lRect.top) + 10;
+        below = true;
+      }
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+      if (below) tip.classList.add('below');
+      // 箭头水平位置（跟随 word 中心）
+      const arrowX = (wRect.left - lRect.left) + wRect.width / 2 - left;
+      tip.style.setProperty('--arrow-x', arrowX + 'px');
+
+      wordEl.classList.add('tip-on');
+      activeTip = tip;
+      activeWordEl = wordEl;
+
+      // 自动朗读一次（慢）
+      speak(w.jp, 'word');
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    // 点击空白关闭
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.word') && !e.target.closest('.word-tip')) closeTip();
+    });
+    window.addEventListener('scroll', closeTip, { passive: true });
+    window.addEventListener('resize', closeTip);
+
+    // 朗读（Web Speech API）—— 调慢
+    function speak(text, kind) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP';
+      // 整句 vs 单词 用不同基础速度，再乘以用户档位
+      const base = kind === 'word' ? BASE_WORD_RATE : BASE_LINE_RATE;
+      u.rate = Math.max(0.4, base * currentRate);
+      u.pitch = 1.05;
+      const voices = window.speechSynthesis.getVoices();
+      const ja = voices.find(v => v.lang === 'ja-JP' && /female|woman|kyoko|otoya|haruka/i.test(v.name))
+              || voices.find(v => v.lang === 'ja-JP');
+      if (ja) u.voice = ja;
+      window.speechSynthesis.speak(u);
+      return u;
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+      window.speechSynthesis.getVoices();
+    }
+
+    // 跟唱播放
+    let isPlaying = false;
+    let currentIdx = -1;
+    let playTimer = null;
+    let playStart = 0;       // 真实时钟开始（ms）
+    let virtualStart = 0;    // 虚拟时间偏移（s）
+
+    function setActive(idx) {
+      document.querySelectorAll('.line.active').forEach(el => el.classList.remove('active'));
+      const el = linesEl.querySelector(`[data-idx="${idx}"]`);
+      if (el) {
+        el.classList.add('active');
+        // 滚动到视图
+        const rect = el.getBoundingClientRect();
+        if (rect.top < 100 || rect.bottom > window.innerHeight - 60) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+      currentIdx = idx;
+    }
+
+    function play() {
+      if (isPlaying) { pause(); return; }
+      isPlaying = true;
+      playBtn.textContent = '⏸ 暂停';
+      playStart = performance.now();
+      // 找出当前虚拟时间对应的下一句
+      const startTime = virtualStart;
+      let startIdx = LYRICS.findIndex(l => l.time >= startTime);
+      if (startIdx < 0) startIdx = 0;
+
+      // 调度每一句
+      function schedule() {
+        if (!isPlaying) return;
+        const now = virtualStart + (performance.now() - playStart) / 1000 * currentRate;
+        // 找到当前应该高亮的句
+        let idx = -1;
+        for (let i = LYRICS.length - 1; i >= 0; i--) {
+          if (LYRICS[i].time <= now) { idx = i; break; }
+        }
+        if (idx >= 0 && idx !== currentIdx) {
+          setActive(idx);
+          speak(LYRICS[idx].jp, 'line');
+        }
+        // 进度条
+        const ratio = Math.min(now / totalDuration, 1);
+        progressFill.style.width = (ratio * 100) + '%';
+        timer.textContent = `${formatTime(now)} / ${formatTime(totalDuration)}`;
+
+        if (now >= totalDuration) {
+          pause();
+          virtualStart = 0;
+          progressFill.style.width = '0%';
+          timer.textContent = `00:00 / ${formatTime(totalDuration)}`;
+          return;
+        }
+        playTimer = requestAnimationFrame(schedule);
+      }
+      schedule();
+    }
+
+    function pause() {
+      isPlaying = false;
+      playBtn.textContent = '▶ 跟唱';
+      if (playTimer) cancelAnimationFrame(playTimer);
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      // 保存虚拟时间
+      virtualStart = virtualStart + (performance.now() - playStart) / 1000 * currentRate;
+    }
+
+    function jumpTo(idx) {
+      virtualStart = LYRICS[idx].time;
+      setActive(idx);
+      speak(LYRICS[idx].jp, 'line');
+      if (isPlaying) {
+        playStart = performance.now();
+      }
+    }
+
+    function restart() {
+      pause();
+      virtualStart = 0;
+      currentIdx = -1;
+      document.querySelectorAll('.line.active').forEach(el => el.classList.remove('active'));
+      progressFill.style.width = '0%';
+      timer.textContent = `00:00 / ${formatTime(totalDuration)}`;
+    }
+
+    playBtn.addEventListener('click', play);
+    restartBtn.addEventListener('click', restart);
+
+    // 速度切换
+    document.querySelectorAll('.speed button').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.speed button').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        const wasPlaying = isPlaying;
+        if (wasPlaying) pause();
+        currentRate = parseFloat(b.dataset.rate);
+        if (wasPlaying) play();
+      });
+    });
+
+    // 进度条点击
+    progress.addEventListener('click', (e) => {
+      const rect = progress.getBoundingClientRect();
+      const ratio = (e.clientX - rect.left) / rect.width;
+      virtualStart = ratio * totalDuration;
+      // 找到该时间对应的句
+      let idx = 0;
+      for (let i = LYRICS.length - 1; i >= 0; i--) {
+        if (LYRICS[i].time <= virtualStart) { idx = i; break; }
+      }
+      setActive(idx);
+      progressFill.style.width = (ratio * 100) + '%';
+      timer.textContent = `${formatTime(virtualStart)} / ${formatTime(totalDuration)}`;
+      if (isPlaying) {
+        playStart = performance.now();
+      }
+    });
+
+    // 键盘
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') { e.preventDefault(); play(); }
+      if (e.code === 'Escape') closeTip();
+      if (e.code === 'ArrowDown') {
+        if (currentIdx < LYRICS.length - 1) jumpTo(currentIdx + 1);
+      }
+      if (e.code === 'ArrowUp') {
+        if (currentIdx > 0) jumpTo(currentIdx - 1);
+      }
+    });
+
+    // 初始化时间显示
+    timer.textContent = `00:00 / ${formatTime(totalDuration)}`;
+  })();
+  </script>
+</body>
+</html>
